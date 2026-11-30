@@ -10,19 +10,28 @@ data "aws_iam_policy_document" "external_dns" {
   source_policy_documents   = [data.aws_iam_policy_document.base[0].json]
   override_policy_documents = var.override_policy_documents
 
-  statement {
-    actions   = ["route53:ChangeResourceRecordSets"]
-    resources = var.external_dns_hosted_zone_arns
+  dynamic "statement" {
+    for_each = length(var.external_dns_hosted_zone_arns) > 0 ? [1] : []
+
+    content {
+      actions   = ["route53:ChangeResourceRecordSets"]
+      resources = var.external_dns_hosted_zone_arns
+    }
   }
 
   statement {
     actions = [
-      "route53:ListHostedZones",
       "route53:ListResourceRecordSets",
-      "route53:ListTagsForResource",
       "route53:ListTagsForResources",
+      # TODO - remove at next breaking change. ExternalDNS v0.15.1 and older call the singular API
+      "route53:ListTagsForResource",
     ]
 
+    resources = ["arn:${local.partition}:route53:::hostedzone/*"]
+  }
+
+  statement {
+    actions   = ["route53:ListHostedZones"]
     resources = ["*"]
   }
 }

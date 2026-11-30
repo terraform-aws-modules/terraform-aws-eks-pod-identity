@@ -15,13 +15,23 @@ data "aws_iam_policy_document" "cert_manager" {
     resources = ["arn:${local.partition}:route53:::change/*"]
   }
 
-  statement {
-    actions = [
-      "route53:ChangeResourceRecordSets",
-      "route53:ListResourceRecordSets"
-    ]
+  dynamic "statement" {
+    for_each = length(var.cert_manager_hosted_zone_arns) > 0 ? [1] : []
 
-    resources = var.cert_manager_hosted_zone_arns
+    content {
+      actions = [
+        "route53:ChangeResourceRecordSets",
+        "route53:ListResourceRecordSets"
+      ]
+
+      resources = var.cert_manager_hosted_zone_arns
+
+      condition {
+        test     = "ForAllValues:StringEquals"
+        variable = "route53:ChangeResourceRecordSetsRecordTypes"
+        values   = ["TXT"]
+      }
+    }
   }
 
   statement {

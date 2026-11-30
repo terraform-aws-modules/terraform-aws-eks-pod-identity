@@ -16,15 +16,42 @@ data "aws_iam_policy_document" "mountpoint_s3_csi" {
     resources = coalescelist(var.mountpoint_s3_csi_bucket_arns, ["arn:${local.partition}:s3:::*"])
   }
 
-  statement {
-    sid = "MountpointFullObjectAccess"
-    actions = [
-      "s3:GetObject",
-      "s3:PutObject",
-      "s3:AbortMultipartUpload",
-      "s3:DeleteObject"
-    ]
-    resources = var.mountpoint_s3_csi_bucket_path_arns
+  dynamic "statement" {
+    for_each = length(var.mountpoint_s3_csi_bucket_path_arns) > 0 ? [1] : []
+
+    content {
+      sid = "MountpointFullObjectAccess"
+      actions = [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:AbortMultipartUpload",
+        "s3:DeleteObject"
+      ]
+      resources = var.mountpoint_s3_csi_bucket_path_arns
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.mountpoint_s3_csi_directory_bucket_arns) > 0 ? [1] : []
+
+    content {
+      sid       = "MountpointDirectoryBucketAccess"
+      actions   = ["s3express:CreateSession"]
+      resources = var.mountpoint_s3_csi_directory_bucket_arns
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.mountpoint_s3_csi_kms_arns) > 0 ? [1] : []
+
+    content {
+      sid = "MountpointKmsAccess"
+      actions = [
+        "kms:GenerateDataKey",
+        "kms:Decrypt"
+      ]
+      resources = var.mountpoint_s3_csi_kms_arns
+    }
   }
 }
 

@@ -2,7 +2,8 @@
 # External Secrets Policy
 ################################################################################
 
-# https://github.com/external-secrets/kubernetes-external-secrets#add-a-secret
+# https://github.com/external-secrets/external-secrets/blob/main/docs/provider/aws-secrets-manager.md
+# https://github.com/external-secrets/external-secrets/blob/main/docs/provider/aws-parameter-store.md
 
 data "aws_iam_policy_document" "external_secrets" {
   count = var.create && var.attach_external_secrets_policy ? 1 : 0
@@ -10,36 +11,41 @@ data "aws_iam_policy_document" "external_secrets" {
   source_policy_documents   = [data.aws_iam_policy_document.base[0].json]
   override_policy_documents = var.override_policy_documents
 
-  dynamic "statement" {
-    for_each = length(var.external_secrets_ssm_parameter_arns) > 0 ? [1] : []
-
-    content {
-      actions   = ["ssm:DescribeParameters"]
-      resources = ["*"]
-    }
+  statement {
+    actions   = ["ssm:DescribeParameters"]
+    resources = ["*"]
   }
 
   dynamic "statement" {
     for_each = length(var.external_secrets_ssm_parameter_arns) > 0 ? [1] : []
 
     content {
+      actions   = ["ssm:GetParameter*"]
+      resources = var.external_secrets_ssm_parameter_arns
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.external_secrets_ssm_parameter_arns) > 0 && var.external_secrets_ssm_create_permission ? [1] : []
+
+    content {
       actions = [
-        "ssm:GetParameter",
-        "ssm:GetParameters",
-        "ssm:GetParametersByPath"
+        "ssm:PutParameter*",
+        "ssm:AddTagsToResource",
+        "ssm:ListTagsForResource",
       ]
 
       resources = var.external_secrets_ssm_parameter_arns
     }
   }
 
-  dynamic "statement" {
-    for_each = length(var.external_secrets_secrets_manager_arns) > 0 ? [1] : []
+  statement {
+    actions = [
+      "secretsmanager:ListSecrets",
+      "secretsmanager:BatchGetSecretValue",
+    ]
 
-    content {
-      actions   = ["secretsmanager:ListSecrets", "secretsmanager:BatchGetSecretValue"]
-      resources = ["*"]
-    }
+    resources = ["*"]
   }
 
   dynamic "statement" {
@@ -50,16 +56,21 @@ data "aws_iam_policy_document" "external_secrets" {
         "secretsmanager:GetResourcePolicy",
         "secretsmanager:GetSecretValue",
         "secretsmanager:DescribeSecret",
-        "secretsmanager:ListSecretVersionIds"
+        "secretsmanager:ListSecretVersionIds",
       ]
 
       resources = var.external_secrets_secrets_manager_arns
     }
   }
 
-  statement {
-    actions   = ["kms:Decrypt"]
-    resources = coalescelist(var.external_secrets_kms_key_arns, ["arn:${local.partition}:kms:*:*:key/*"])
+  dynamic "statement" {
+    # TODO - remove `external_secrets_kms_decrypt_all_keys` and the all-keys fallback at next breaking change
+    for_each = length(var.external_secrets_kms_key_arns) > 0 || var.external_secrets_kms_decrypt_all_keys ? [1] : []
+
+    content {
+      actions   = ["kms:Decrypt"]
+      resources = coalescelist(var.external_secrets_kms_key_arns, ["arn:${local.partition}:kms:*:*:key/*"])
+    }
   }
 
   dynamic "statement" {
@@ -70,6 +81,10 @@ data "aws_iam_policy_document" "external_secrets" {
         "secretsmanager:CreateSecret",
         "secretsmanager:PutSecretValue",
         "secretsmanager:TagResource",
+        "secretsmanager:PutResourcePolicy",
+        "secretsmanager:DeleteResourcePolicy",
+        "secretsmanager:ReplicateSecretToRegions",
+        "secretsmanager:RemoveRegionsFromReplication",
       ]
 
       resources = var.external_secrets_secrets_manager_arns

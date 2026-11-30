@@ -245,16 +245,43 @@ module "external_secrets_pod_identity" {
 
   name = "external-secrets"
 
-  attach_external_secrets_policy        = true
-  external_secrets_ssm_parameter_arns   = ["arn:aws:ssm:*:*:parameter/foo"]
-  external_secrets_secrets_manager_arns = ["arn:aws:secretsmanager:*:*:secret:bar"]
-  external_secrets_kms_key_arns         = ["arn:aws:kms:*:*:key/1234abcd-12ab-34cd-56ef-1234567890ab"]
-  external_secrets_create_permission    = true
+  attach_external_secrets_policy         = true
+  external_secrets_ssm_parameter_arns    = ["arn:aws:ssm:*:*:parameter/foo"]
+  external_secrets_secrets_manager_arns  = ["arn:aws:secretsmanager:*:*:secret:bar"]
+  external_secrets_kms_key_arns          = ["arn:aws:kms:*:*:key/1234abcd-12ab-34cd-56ef-1234567890ab"]
+  external_secrets_kms_decrypt_all_keys  = false
+  external_secrets_create_permission     = true
+  external_secrets_ssm_create_permission = true
 
   # Pod Identity Associations
   association_defaults = {
     namespace       = "external-secrets"
     service_account = "external-secrets-sa"
+  }
+
+  associations = {
+    ex-one = {
+      cluster_name = module.eks_one.cluster_name
+    }
+    ex-two = {
+      cluster_name = module.eks_two.cluster_name
+    }
+  }
+
+  tags = local.tags
+}
+
+module "aws_fsx_openzfs_csi_pod_identity" {
+  source = "../../"
+
+  name = "aws-fsx-openzfs-csi"
+
+  attach_aws_fsx_openzfs_csi_policy = true
+
+  # Pod Identity Associations
+  association_defaults = {
+    namespace       = "kube-system"
+    service_account = "fsx-openzfs-csi-controller-sa"
   }
 
   associations = {
@@ -456,6 +483,7 @@ module "mountpoint_s3_csi_pod_identity" {
   attach_mountpoint_s3_csi_policy    = true
   mountpoint_s3_csi_bucket_arns      = ["arn:aws:s3:::mountpoint-s3"]
   mountpoint_s3_csi_bucket_path_arns = ["arn:aws:s3:::mountpoint-s3/example/*"]
+  mountpoint_s3_csi_kms_arns         = ["arn:aws:kms:*:*:key/1234abcd-12ab-34cd-56ef-1234567890ab"]
 
   # Pod Identity Associations
   association_defaults = {
