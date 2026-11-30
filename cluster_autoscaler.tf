@@ -16,6 +16,8 @@ data "aws_iam_policy_document" "cluster_autoscaler" {
       "autoscaling:DescribeAutoScalingInstances",
       "autoscaling:DescribeLaunchConfigurations",
       "autoscaling:DescribeScalingActivities",
+      # TODO - remove at next breaking change. Cluster autoscaler 1.24 and older call it
+      "autoscaling:DescribeTags",
       "ec2:DescribeLaunchTemplateVersions",
       "ec2:DescribeInstanceTypes",
       "eks:DescribeNodegroup",

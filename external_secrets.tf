@@ -81,6 +81,17 @@ data "aws_iam_policy_document" "external_secrets" {
         "secretsmanager:CreateSecret",
         "secretsmanager:PutSecretValue",
         "secretsmanager:TagResource",
+      ]
+
+      resources = var.external_secrets_secrets_manager_arns
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.external_secrets_secrets_manager_arns) > 0 && var.external_secrets_secrets_manager_sharing_permission ? [1] : []
+
+    content {
+      actions = [
         "secretsmanager:PutResourcePolicy",
         "secretsmanager:DeleteResourcePolicy",
         "secretsmanager:ReplicateSecretToRegions",

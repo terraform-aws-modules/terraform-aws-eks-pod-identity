@@ -10,8 +10,24 @@ data "aws_iam_policy_document" "vpc_cni" {
   override_policy_documents = var.override_policy_documents
 
   # https://github.com/aws/aws-network-policy-agent#enable-cloudwatch-logs
+  # TODO - remove at next breaking change, when `aws_vpc_cni_cloudwatch_logs_cluster_names` defaults to `["*"]`
   dynamic "statement" {
-    for_each = var.aws_vpc_cni_enable_cloudwatch_logs ? [1] : []
+    for_each = var.aws_vpc_cni_enable_cloudwatch_logs && var.aws_vpc_cni_cloudwatch_logs_cluster_names == null ? [1] : []
+
+    content {
+      sid = "CloudWatchLogs"
+      actions = [
+        "logs:DescribeLogGroups",
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+      ]
+      resources = ["*"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.aws_vpc_cni_enable_cloudwatch_logs && var.aws_vpc_cni_cloudwatch_logs_cluster_names != null ? [1] : []
 
     content {
       sid = "CloudWatchLogsWrites"
@@ -30,7 +46,7 @@ data "aws_iam_policy_document" "vpc_cni" {
   }
 
   dynamic "statement" {
-    for_each = var.aws_vpc_cni_enable_cloudwatch_logs ? [1] : []
+    for_each = var.aws_vpc_cni_enable_cloudwatch_logs && var.aws_vpc_cni_cloudwatch_logs_cluster_names != null ? [1] : []
 
     content {
       sid       = "CloudWatchLogsReads"
@@ -39,13 +55,10 @@ data "aws_iam_policy_document" "vpc_cni" {
     }
   }
 
-  dynamic "statement" {
-    for_each = var.aws_vpc_cni_enable_ipv4 || var.aws_vpc_cni_enable_ipv6 ? [1] : []
-
-    content {
-      actions   = ["ec2:CreateTags"]
-      resources = ["arn:${local.partition}:ec2:*:*:network-interface/*"]
-    }
+  # TODO - emit only when IPv4 or IPv6 is enabled at next breaking change
+  statement {
+    actions   = ["ec2:CreateTags"]
+    resources = ["arn:${local.partition}:ec2:*:*:network-interface/*"]
   }
 
   # https://github.com/aws/amazon-vpc-cni-k8s/blob/master/docs/iam-policy.md#sample-scope-down-iam-policy-for-ipv4-mode

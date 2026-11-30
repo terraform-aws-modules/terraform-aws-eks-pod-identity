@@ -91,8 +91,9 @@ module "cert_manager_pod_identity" {
 
   name = "cert-manager"
 
-  attach_cert_manager_policy    = true
-  cert_manager_hosted_zone_arns = ["arn:aws:route53:::hostedzone/IClearlyMadeThisUp"]
+  attach_cert_manager_policy           = true
+  cert_manager_hosted_zone_arns        = ["arn:aws:route53:::hostedzone/IClearlyMadeThisUp"]
+  cert_manager_restrict_to_txt_records = true
 
   # Pod Identity Associations
   association_defaults = {
@@ -245,13 +246,14 @@ module "external_secrets_pod_identity" {
 
   name = "external-secrets"
 
-  attach_external_secrets_policy         = true
-  external_secrets_ssm_parameter_arns    = ["arn:aws:ssm:*:*:parameter/foo"]
-  external_secrets_secrets_manager_arns  = ["arn:aws:secretsmanager:*:*:secret:bar"]
-  external_secrets_kms_key_arns          = ["arn:aws:kms:*:*:key/1234abcd-12ab-34cd-56ef-1234567890ab"]
-  external_secrets_kms_decrypt_all_keys  = false
-  external_secrets_create_permission     = true
-  external_secrets_ssm_create_permission = true
+  attach_external_secrets_policy                      = true
+  external_secrets_ssm_parameter_arns                 = ["arn:aws:ssm:*:*:parameter/foo"]
+  external_secrets_secrets_manager_arns               = ["arn:aws:secretsmanager:*:*:secret:bar"]
+  external_secrets_kms_key_arns                       = ["arn:aws:kms:*:*:key/1234abcd-12ab-34cd-56ef-1234567890ab"]
+  external_secrets_kms_decrypt_all_keys               = false
+  external_secrets_create_permission                  = true
+  external_secrets_secrets_manager_sharing_permission = true
+  external_secrets_ssm_create_permission              = true
 
   # Pod Identity Associations
   association_defaults = {
@@ -613,8 +615,10 @@ module "aws_vpc_cni_ipv4_pod_identity" {
 
   name = "aws-vpc-cni-ipv4"
 
-  attach_aws_vpc_cni_policy = true
-  aws_vpc_cni_enable_ipv4   = true
+  attach_aws_vpc_cni_policy                 = true
+  aws_vpc_cni_enable_ipv4                   = true
+  aws_vpc_cni_enable_cloudwatch_logs        = true
+  aws_vpc_cni_cloudwatch_logs_cluster_names = [module.eks_one.cluster_name, module.eks_two.cluster_name]
 
   # Pod Identity Associations
   association_defaults = {

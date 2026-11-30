@@ -26,10 +26,15 @@ data "aws_iam_policy_document" "cert_manager" {
 
       resources = var.cert_manager_hosted_zone_arns
 
-      condition {
-        test     = "ForAllValues:StringEquals"
-        variable = "route53:ChangeResourceRecordSetsRecordTypes"
-        values   = ["TXT"]
+      # TODO - always apply at next breaking change
+      dynamic "condition" {
+        for_each = var.cert_manager_restrict_to_txt_records ? [1] : []
+
+        content {
+          test     = "ForAllValues:StringEquals"
+          variable = "route53:ChangeResourceRecordSetsRecordTypes"
+          values   = ["TXT"]
+        }
       }
     }
   }
