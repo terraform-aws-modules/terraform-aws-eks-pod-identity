@@ -19,13 +19,13 @@ data "aws_iam_policy_document" "pganalyze" {
   statement {
     sid       = "CloudwatchLogEvents"
     actions   = ["logs:GetLogEvents"]
-    resources = ["arn:${local.partition}:logs:${local.region}:${local.account_id}:log-group:RDSOSMetrics:log-stream:*"]
+    resources = ["arn:${local.partition}:logs:*:*:log-group:RDSOSMetrics:log-stream:*"]
   }
 
   statement {
     sid       = "RDSDescribeParameters"
     actions   = ["rds:DescribeDBParameters"]
-    resources = ["arn:${local.partition}:rds:${local.region}:${local.account_id}:pg:*"]
+    resources = ["arn:${local.partition}:rds:*:*:pg:*"]
   }
 
   statement {
@@ -35,13 +35,13 @@ data "aws_iam_policy_document" "pganalyze" {
       "rds:DownloadDBLogFilePortion",
       "rds:DescribeDBLogFiles",
     ]
-    resources = ["arn:${local.partition}:rds:${local.region}:${local.account_id}:db:*"]
+    resources = ["arn:${local.partition}:rds:*:*:db:*"]
   }
 
   statement {
     sid       = "RDSClusterDescribe"
     actions   = ["rds:DescribeDBClusters"]
-    resources = ["arn:${local.partition}:rds:${local.region}:${local.account_id}:cluster:*"]
+    resources = ["arn:${local.partition}:rds:*:*:cluster:*"]
   }
 }
 

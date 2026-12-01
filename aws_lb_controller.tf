@@ -37,6 +37,7 @@ data "aws_iam_policy_document" "lb_controller" {
       "ec2:GetCoipPoolUsage",
       "ec2:DescribeCoipPools",
       "ec2:GetSecurityGroupsForVpc",
+      "ec2:ValidateSecurityGroupQuotasForInterface",
       "ec2:DescribeIpamPools",
       "ec2:DescribeRouteTables",
       "elasticloadbalancing:DescribeLoadBalancers",
@@ -485,7 +486,7 @@ resource "aws_iam_role_policy_attachment" "global_accelerator_controller" {
 # AWS Load Balancer Controller TargetGroup Binding Only Policy
 ################################################################################
 
-# https://kubernetes-sigs.github.io/aws-load-balancer-controller/v2.7/deploy/installation/#option-b-attach-iam-policies-to-nodes
+# https://github.com/kubernetes-sigs/aws-load-balancer-controller/blob/main/docs/deploy/installation.md#special-iam-cases
 
 data "aws_iam_policy_document" "lb_controller_targetgroup_only" {
   count = var.create && var.attach_aws_lb_controller_targetgroup_binding_only_policy ? 1 : 0
@@ -496,6 +497,7 @@ data "aws_iam_policy_document" "lb_controller_targetgroup_only" {
   statement {
     actions = [
       "ec2:DescribeVpcs",
+      "ec2:DescribeVpcPeeringConnections",
       "ec2:DescribeSecurityGroups",
       "ec2:DescribeInstances",
       "ec2:AuthorizeSecurityGroupIngress",

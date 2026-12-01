@@ -266,6 +266,12 @@ variable "aws_ebs_csi_kms_arns" {
   default     = []
 }
 
+variable "aws_ebs_csi_restrict_tagging_to_create" {
+  description = "Determines whether to limit `ec2:CreateTags` for the EBS CSI driver to volume/snapshot creation (the `ec2:CreateAction` condition); set to `false` to allow the driver to tag existing volumes and snapshots, e.g. for `VolumeAttributesClass` tag modifications"
+  type        = bool
+  default     = true
+}
+
 # AWS EFS CSI
 variable "attach_aws_efs_csi_policy" {
   description = "Determines whether to attach the EFS CSI IAM policy to the role"
@@ -294,6 +300,25 @@ variable "aws_fsx_lustre_csi_policy_name" {
 
 variable "aws_fsx_lustre_csi_service_role_arns" {
   description = "Service role ARNs to allow FSx for Lustre CSI create and manage FSX for Lustre service linked roles"
+  type        = list(string)
+  default     = []
+}
+
+# AWS FSx OpenZFS CSI
+variable "attach_aws_fsx_openzfs_csi_policy" {
+  description = "Determines whether to attach the FSx for OpenZFS CSI Driver IAM policy to the role"
+  type        = bool
+  default     = false
+}
+
+variable "aws_fsx_openzfs_csi_policy_name" {
+  description = "Custom name of the FSx for OpenZFS CSI Driver IAM policy"
+  type        = string
+  default     = null
+}
+
+variable "aws_fsx_openzfs_csi_service_role_arns" {
+  description = "Service role ARNs to allow FSx for OpenZFS CSI create and manage FSx for OpenZFS service linked roles"
   type        = list(string)
   default     = []
 }
@@ -425,6 +450,19 @@ variable "aws_vpc_cni_enable_ipv6" {
   default     = false
 }
 
+variable "aws_vpc_cni_enable_hyperpod" {
+  description = "Determines whether to enable the additional permissions required by the VPC CNI on SageMaker HyperPod nodes"
+  type        = bool
+  default     = false
+}
+
+# TODO - default to `["*"]` at next breaking change
+variable "aws_vpc_cni_cloudwatch_logs_cluster_names" {
+  description = "EKS cluster names whose network policy log groups (`/aws/eks/<cluster-name>/cluster`) the VPC CNI may write to when `aws_vpc_cni_enable_cloudwatch_logs` is `true`, plus the agent's `/aws/k8s-cluster/cluster` fallback. Use `[\"*\"]` for all clusters. When `null`, logs permissions are granted on all resources for backwards compatibility; the default changes to `[\"*\"]` in v3.0"
+  type        = list(string)
+  default     = null
+}
+
 # Cert Manager
 variable "attach_cert_manager_policy" {
   description = "Determines whether to attach the Cert Manager IAM policy to the role"
@@ -442,6 +480,13 @@ variable "cert_manager_hosted_zone_arns" {
   description = "Route53 hosted zone ARNs to allow Cert manager to manage records"
   type        = list(string)
   default     = []
+}
+
+# TODO - default to `true` at next breaking change
+variable "cert_manager_restrict_to_txt_records" {
+  description = "Determines whether Cert manager may change only TXT records, as cert-manager recommends. Defaults to `false` for backwards compatibility; the default changes to `true` in v3.0"
+  type        = bool
+  default     = false
 }
 
 # Cluster autoscaler
@@ -465,7 +510,7 @@ variable "cluster_autoscaler_cluster_names" {
 
 # External DNS
 variable "attach_external_dns_policy" {
-  description = "Determines whether to attach the External DNS IAM policy to the role"
+  description = "Determines whether to attach the External DNS IAM policy to the role. Also grants `route53:ListTagsForResource` for ExternalDNS v0.15.1 and older; that grant will be removed in v3.0, so run ExternalDNS v0.16.0 or later"
   type        = bool
   default     = false
 }
@@ -508,13 +553,33 @@ variable "external_secrets_secrets_manager_arns" {
 }
 
 variable "external_secrets_kms_key_arns" {
-  description = "List of KMS Key ARNs that are used by Secrets Manager that contain secrets to mount using External Secrets"
+  description = "List of customer managed KMS key ARNs that encrypt the secrets and parameters External Secrets reads. When empty, see `external_secrets_kms_decrypt_all_keys`"
   type        = list(string)
   default     = []
 }
 
+# TODO - remove at next breaking change
+variable "external_secrets_kms_decrypt_all_keys" {
+  description = "[DEPRECATED - will be removed in v3.0] Grant `kms:Decrypt` on all KMS keys when `external_secrets_kms_key_arns` is empty. Set to `false` and list your customer managed keys in `external_secrets_kms_key_arns`; secrets encrypted with AWS managed keys need no KMS permissions"
+  type        = bool
+  default     = true
+}
+
 variable "external_secrets_create_permission" {
   description = "Determines whether External Secrets has permission to create/delete secrets"
+  type        = bool
+  default     = false
+}
+
+# TODO - default to `true` at next breaking change, as upstream grants these for pushing secrets
+variable "external_secrets_secrets_manager_sharing_permission" {
+  description = "Determines whether External Secrets may set resource policies on, and replicate to other regions, the secrets in `external_secrets_secrets_manager_arns`. A resource policy can grant other principals and accounts access to a secret"
+  type        = bool
+  default     = false
+}
+
+variable "external_secrets_ssm_create_permission" {
+  description = "Determines whether External Secrets has permission to create/update SSM parameters (`PushSecret`)"
   type        = bool
   default     = false
 }
@@ -540,6 +605,18 @@ variable "mountpoint_s3_csi_bucket_arns" {
 
 variable "mountpoint_s3_csi_bucket_path_arns" {
   description = "S3 path ARNs to allow Mountpoint S3 CSI driver to manage items at the provided path(s). This is required if `attach_mountpoint_s3_csi_policy = true`"
+  type        = list(string)
+  default     = []
+}
+
+variable "mountpoint_s3_csi_directory_bucket_arns" {
+  description = "S3 directory bucket (S3 Express One Zone) ARNs to allow Mountpoint S3 CSI driver to create sessions for"
+  type        = list(string)
+  default     = []
+}
+
+variable "mountpoint_s3_csi_kms_arns" {
+  description = "KMS key ARNs to allow Mountpoint S3 CSI driver to download and upload objects of a S3 bucket using `aws:kms` SSE"
   type        = list(string)
   default     = []
 }

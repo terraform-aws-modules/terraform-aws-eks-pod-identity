@@ -2,6 +2,8 @@
 # AWS Private CA Issuer
 ################################################################################
 
+# https://github.com/cert-manager/aws-privateca-issuer#configuration
+
 data "aws_iam_policy_document" "aws_privateca_issuer" {
   count = var.create && var.attach_aws_privateca_issuer_policy ? 1 : 0
 

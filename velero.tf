@@ -3,7 +3,7 @@
 # Velero Policy
 ################################################################################
 
-# https://github.com/vmware-tanzu/velero-plugin-for-aws#set-permissions-for-velero
+# https://github.com/velero-io/velero-plugin-for-aws#set-permissions-for-velero
 
 data "aws_iam_policy_document" "velero" {
   count = var.create && var.attach_velero_policy ? 1 : 0
@@ -24,17 +24,21 @@ data "aws_iam_policy_document" "velero" {
     resources = ["*"]
   }
 
-  statement {
-    sid = "S3ReadWrite"
-    actions = [
-      "s3:GetObject",
-      "s3:DeleteObject",
-      "s3:PutObject",
-      "s3:PutObjectTagging",
-      "s3:AbortMultipartUpload",
-      "s3:ListMultipartUploadParts",
-    ]
-    resources = var.velero_s3_bucket_path_arns
+  dynamic "statement" {
+    for_each = length(local.velero_s3_bucket_path_arns) > 0 ? [1] : []
+
+    content {
+      sid = "S3ReadWrite"
+      actions = [
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:PutObject",
+        "s3:PutObjectTagging",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts",
+      ]
+      resources = local.velero_s3_bucket_path_arns
+    }
   }
 
   statement {
@@ -49,6 +53,7 @@ data "aws_iam_policy_document" "velero" {
     for_each = length(var.velero_kms_arns) > 0 ? [1] : []
 
     content {
+      sid = "KmsReadWrite"
       actions = [
         "kms:Encrypt",
         "kms:Decrypt",
@@ -68,6 +73,8 @@ data "aws_iam_policy_document" "velero" {
 }
 
 locals {
+  velero_s3_bucket_path_arns = length(var.velero_s3_bucket_path_arns) > 0 ? var.velero_s3_bucket_path_arns : [for bucket in var.velero_s3_bucket_arns : "${bucket}/*"]
+
   velero_policy_name = coalesce(var.velero_policy_name, "${var.policy_name_prefix}Velero")
 }
 

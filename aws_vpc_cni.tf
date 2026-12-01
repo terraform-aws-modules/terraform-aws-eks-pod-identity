@@ -9,9 +9,11 @@ data "aws_iam_policy_document" "vpc_cni" {
   source_policy_documents   = [data.aws_iam_policy_document.base[0].json]
   override_policy_documents = var.override_policy_documents
 
-  # https://docs.aws.amazon.com/eks/latest/userguide/cni-network-policy.html#cni-network-policy-setup
+  # https://github.com/aws/aws-network-policy-agent#enable-cloudwatch-logs
+  # TODO - remove at next breaking change, when `aws_vpc_cni_cloudwatch_logs_cluster_names` defaults to `["*"]`
   dynamic "statement" {
-    for_each = var.aws_vpc_cni_enable_cloudwatch_logs ? [1] : []
+    for_each = var.aws_vpc_cni_enable_cloudwatch_logs && var.aws_vpc_cni_cloudwatch_logs_cluster_names == null ? [1] : []
+
     content {
       sid = "CloudWatchLogs"
       actions = [
@@ -24,6 +26,36 @@ data "aws_iam_policy_document" "vpc_cni" {
     }
   }
 
+  dynamic "statement" {
+    for_each = var.aws_vpc_cni_enable_cloudwatch_logs && var.aws_vpc_cni_cloudwatch_logs_cluster_names != null ? [1] : []
+
+    content {
+      sid = "CloudWatchLogsWrites"
+      actions = [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+      ]
+      # The agent logs to /aws/k8s-cluster/cluster on nodes without the `aws:eks:cluster-name` tag (Karpenter, self-managed)
+      # https://github.com/aws/aws-network-policy-agent/blob/main/pkg/ebpf/events/events.go
+      resources = concat(
+        [for name in var.aws_vpc_cni_cloudwatch_logs_cluster_names : "arn:${local.partition}:logs:*:*:log-group:/aws/eks/${name}/cluster:*"],
+        ["arn:${local.partition}:logs:*:*:log-group:/aws/k8s-cluster/cluster:*"],
+      )
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.aws_vpc_cni_enable_cloudwatch_logs && var.aws_vpc_cni_cloudwatch_logs_cluster_names != null ? [1] : []
+
+    content {
+      sid       = "CloudWatchLogsReads"
+      actions   = ["logs:DescribeLogGroups"]
+      resources = ["arn:${local.partition}:logs:*:*:log-group::log-stream*"]
+    }
+  }
+
+  # TODO - emit only when IPv4 or IPv6 is enabled at next breaking change
   statement {
     actions   = ["ec2:CreateTags"]
     resources = ["arn:${local.partition}:ec2:*:*:network-interface/*"]
@@ -67,6 +99,25 @@ data "aws_iam_policy_document" "vpc_cni" {
         "ec2:DescribeSecurityGroups",
         "ec2:DescribeSubnets",
       ]
+      resources = ["*"]
+    }
+  }
+
+  # https://github.com/aws/amazon-vpc-cni-k8s/blob/master/docs/iam-policy.md#sagemaker-hyperpod-nodes
+  dynamic "statement" {
+    for_each = var.aws_vpc_cni_enable_hyperpod ? [1] : []
+
+    content {
+      actions   = ["sagemaker:AttachClusterNodeNetworkInterface"]
+      resources = ["arn:${local.partition}:sagemaker:*:*:cluster/*"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.aws_vpc_cni_enable_hyperpod ? [1] : []
+
+    content {
+      actions   = ["sts:GetCallerIdentity"]
       resources = ["*"]
     }
   }

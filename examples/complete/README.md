@@ -39,6 +39,7 @@ Note that this example may create resources which will incur monetary charges on
 | <a name="module_aws_ebs_csi_pod_identity"></a> [aws\_ebs\_csi\_pod\_identity](#module\_aws\_ebs\_csi\_pod\_identity) | ../../ | n/a |
 | <a name="module_aws_efs_csi_pod_identity"></a> [aws\_efs\_csi\_pod\_identity](#module\_aws\_efs\_csi\_pod\_identity) | ../../ | n/a |
 | <a name="module_aws_fsx_lustre_csi_pod_identity"></a> [aws\_fsx\_lustre\_csi\_pod\_identity](#module\_aws\_fsx\_lustre\_csi\_pod\_identity) | ../../ | n/a |
+| <a name="module_aws_fsx_openzfs_csi_pod_identity"></a> [aws\_fsx\_openzfs\_csi\_pod\_identity](#module\_aws\_fsx\_openzfs\_csi\_pod\_identity) | ../../ | n/a |
 | <a name="module_aws_gateway_controller_pod_identity"></a> [aws\_gateway\_controller\_pod\_identity](#module\_aws\_gateway\_controller\_pod\_identity) | ../../ | n/a |
 | <a name="module_aws_lb_controller_pod_identity"></a> [aws\_lb\_controller\_pod\_identity](#module\_aws\_lb\_controller\_pod\_identity) | ../../ | n/a |
 | <a name="module_aws_lb_controller_targetgroup_binding_only_pod_identity"></a> [aws\_lb\_controller\_targetgroup\_binding\_only\_pod\_identity](#module\_aws\_lb\_controller\_targetgroup\_binding\_only\_pod\_identity) | ../../ | n/a |
@@ -133,6 +134,10 @@ No inputs.
 | <a name="output_aws_fsx_lustre_csi_pod_identity_iam_role_name"></a> [aws\_fsx\_lustre\_csi\_pod\_identity\_iam\_role\_name](#output\_aws\_fsx\_lustre\_csi\_pod\_identity\_iam\_role\_name) | Name of IAM role |
 | <a name="output_aws_fsx_lustre_csi_pod_identity_iam_role_path"></a> [aws\_fsx\_lustre\_csi\_pod\_identity\_iam\_role\_path](#output\_aws\_fsx\_lustre\_csi\_pod\_identity\_iam\_role\_path) | Path of IAM role |
 | <a name="output_aws_fsx_lustre_csi_pod_identity_iam_role_unique_id"></a> [aws\_fsx\_lustre\_csi\_pod\_identity\_iam\_role\_unique\_id](#output\_aws\_fsx\_lustre\_csi\_pod\_identity\_iam\_role\_unique\_id) | Unique ID of IAM role |
+| <a name="output_aws_fsx_openzfs_csi_pod_identity_iam_role_arn"></a> [aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_arn](#output\_aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_arn) | ARN of IAM role |
+| <a name="output_aws_fsx_openzfs_csi_pod_identity_iam_role_name"></a> [aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_name](#output\_aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_name) | Name of IAM role |
+| <a name="output_aws_fsx_openzfs_csi_pod_identity_iam_role_path"></a> [aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_path](#output\_aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_path) | Path of IAM role |
+| <a name="output_aws_fsx_openzfs_csi_pod_identity_iam_role_unique_id"></a> [aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_unique\_id](#output\_aws\_fsx\_openzfs\_csi\_pod\_identity\_iam\_role\_unique\_id) | Unique ID of IAM role |
 | <a name="output_aws_gateway_controller_pod_identity_associations"></a> [aws\_gateway\_controller\_pod\_identity\_associations](#output\_aws\_gateway\_controller\_pod\_identity\_associations) | Map of Pod Identity associations created |
 | <a name="output_aws_gateway_controller_pod_identity_iam_policy_arn"></a> [aws\_gateway\_controller\_pod\_identity\_iam\_policy\_arn](#output\_aws\_gateway\_controller\_pod\_identity\_iam\_policy\_arn) | The ARN assigned by AWS to this policy |
 | <a name="output_aws_gateway_controller_pod_identity_iam_policy_id"></a> [aws\_gateway\_controller\_pod\_identity\_iam\_policy\_id](#output\_aws\_gateway\_controller\_pod\_identity\_iam\_policy\_id) | ID of IAM policy |

@@ -395,6 +395,30 @@ output "external_secrets_pod_identity_associations" {
 }
 
 ################################################################################
+# AWS FSx for OpenZFS CSI Driver
+################################################################################
+
+output "aws_fsx_openzfs_csi_pod_identity_iam_role_arn" {
+  description = "ARN of IAM role"
+  value       = module.aws_fsx_openzfs_csi_pod_identity.iam_role_arn
+}
+
+output "aws_fsx_openzfs_csi_pod_identity_iam_role_name" {
+  description = "Name of IAM role"
+  value       = module.aws_fsx_openzfs_csi_pod_identity.iam_role_name
+}
+
+output "aws_fsx_openzfs_csi_pod_identity_iam_role_path" {
+  description = "Path of IAM role"
+  value       = module.aws_fsx_openzfs_csi_pod_identity.iam_role_path
+}
+
+output "aws_fsx_openzfs_csi_pod_identity_iam_role_unique_id" {
+  description = "Unique ID of IAM role"
+  value       = module.aws_fsx_openzfs_csi_pod_identity.iam_role_unique_id
+}
+
+################################################################################
 # AWS FSx for Lustre CSI Driver
 ################################################################################
 
