@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.12.0](https://github.com/terraform-aws-modules/terraform-aws-eks-pod-identity/compare/v2.11.0...v2.12.0) (2026-12-01)
+
+### Features
+
+* Align policies with upstream projects and IRSA ([#77](https://github.com/terraform-aws-modules/terraform-aws-eks-pod-identity/issues/77)) ([6220081](https://github.com/terraform-aws-modules/terraform-aws-eks-pod-identity/commit/6220081e887a469c6712002f1184ccca6994d192))
+
 ## [2.11.0](https://github.com/terraform-aws-modules/terraform-aws-eks-pod-identity/compare/v2.10.0...v2.11.0) (2026-11-16)
 
 ### Features
