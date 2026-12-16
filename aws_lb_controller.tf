@@ -22,6 +22,11 @@ data "aws_iam_policy_document" "lb_controller" {
   }
 
   statement {
+    actions   = ["secretsmanager:CreateSecret"]
+    resources = ["arn:${local.partition}:secretsmanager:*:*:secret:elasticloadbalancing-nlb*"]
+  }
+
+  statement {
     actions = [
       "ec2:DescribeAccountAttributes",
       "ec2:DescribeAddresses",
